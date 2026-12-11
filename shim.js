@@ -257,6 +257,20 @@
       navigator.serviceWorker.addEventListener('controllerchange', recarregar);
       // ajudante já ativo mas página sem ele (ex.: recarga forçada): uma recarga normal resolve
       navigator.serviceWorker.ready.then(function () { setTimeout(function () { if (!navigator.serviceWorker.controller) recarregar(); }, 800); });
+    } else if ('serviceWorker' in navigator) {
+      /* Versão nova publicada: o ajudante novo assume em segundo plano; avisa e atualiza com um toque. */
+      var aviso = function () {
+        if (document.getElementById('elo-nova')) return;
+        var b = document.createElement('button'); b.id = 'elo-nova'; b.type = 'button';
+        b.textContent = '↻ Versão nova do Radar · toque para atualizar';
+        b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;padding:12px 20px;border:0;border-radius:999px;background:#1f6fe0;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer';
+        b.onclick = function () { location.reload(); };
+        document.body.appendChild(b);
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', aviso);
+      var procura = function () { navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {}); };
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') procura(); });
+      setInterval(procura, 30 * 60 * 1000);
     }
   } catch (e) {}
 })();
